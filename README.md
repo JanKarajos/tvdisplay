@@ -188,6 +188,19 @@ Napojenie zrušíš voľbou `--church-url=` (prázdna adresa); piesne sa potom z
 
 Vývoj administrácie na počítači: `ADMIN_DATA_DIR=admin-data ADMIN_PASSWORD=heslo1234 npm run dev`, potom `http://localhost:5173/#admin`.
 
+### Export pre webhosting (MySQL / MariaDB)
+
+Pre presun na webhosting (napr. Websupport s PHP a MySQL) sa dá všetko z administrácie vyexportovať. Dáta na NAS sa nemenia, administrácia aj zariadenia ďalej bežia z NAS.
+
+1. Container Manager → Kontajner → `tvdisplay-admin` → Podrobnosti → záložka Terminál → Vytvoriť (príkaz `sh`).
+2. Spusti `node server/export-hosting.js`.
+3. Výsledok je v `admin-data/export-hosting`:
+   - `laudate.sql` – kostoly, používatelia, kategórie, piesne (aj z priečinka `texty/`), prezentácie, obrázky a funkcie zariadení; import cez phpMyAdmin,
+   - `media/<kostol>/` – obrázky, PDF a nahrávky sprievodu; nahrať cez FTP,
+   - `NAVOD.txt` – postup, prehľad a upozornenia (napr. chýbajúce súbory).
+
+Export sa dá spustiť znova kedykoľvek; tabuľky sa pri importe vytvoria nanovo.
+
 ## Aplikácia do telefónu a tabletu
 
 V ovládaní ťuknite na **📲** (hore vpravo):
