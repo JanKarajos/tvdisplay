@@ -64,6 +64,7 @@ const DEFAULT_STATE = {
   selectedSongIds: [], // poradie na omšu (piesne, žalmy psalm-RRRR-MM-DD, obrázky, PDF)
   nextSongId: null, // iba pre staré ovládanie
   lastPlaylistId: null, // posledná položka poradia, ktorá bola na TV – odtiaľ pokračuje "Ďalej"
+  prayerIds: [], // modlitby pred omšou – tlačidlo "+ Modlitby" ich vloží na začiatok poradia
   settings: { theme: 'auto', textOverBackground: false },
 };
 
@@ -116,6 +117,7 @@ function applyPatch(patch) {
     if (ok) clean.settings = { ...state.settings, ...clean.settings };
     else delete clean.settings;
   }
+  if ('prayerIds' in clean && !(Array.isArray(clean.prayerIds) && clean.prayerIds.every((id) => typeof id === 'string'))) delete clean.prayerIds;
   state = { ...state, ...clean, lastUpdate: Date.now() };
   version += 1;
   persistState();

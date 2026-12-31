@@ -99,6 +99,25 @@ export const actions = {
     return patch({ selectedSongIds: next });
   },
 
+  // Modlitby pred omšou: uložený zoznam dá na začiatok poradia v uloženom poradí
+  // (modlitba, ktorá už v poradí je, sa presunie na svoje miesto, nezdvojí sa)
+  addPrayers() {
+    const ids = playlist();
+    const prayers = (current().prayerIds || []).filter((id) => describeItem(id).kind !== 'missing');
+    const next = [...prayers, ...ids.filter((id) => !prayers.includes(id))];
+    if (!prayers.length || next.every((id, i) => id === ids[i])) {
+      toast('Modlitby pred omšou už sú na začiatku poradia');
+      return undefined;
+    }
+    toast(`Modlitby pred omšou na začiatku poradia: ${prayers.length}`, { tone: 'ok' });
+    return patch({ selectedSongIds: next });
+  },
+
+  // Uloží modlitby pred omšou (napr. terajšie poradie bez žalmov)
+  setPrayers(ids) {
+    return patch({ prayerIds: ids });
+  },
+
   removeFromPlaylist(id) {
     return patch({ selectedSongIds: playlist().filter((x) => x !== id) });
   },
