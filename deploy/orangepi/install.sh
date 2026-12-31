@@ -43,6 +43,7 @@ WANT_POWERPOINT=ask
 CHURCH_URL_SET=0
 CHURCH_DATA_URL=""
 NAS_SET=0
+NAS_URL_SET=0
 NAS_URL=""
 NAS_USER=""
 NAS_PASSWORD=""
@@ -64,7 +65,7 @@ for arg in "$@"; do
     --no-kiosk) WANT_KIOSK=no ;;
     --no-powerpoint) WANT_POWERPOINT=no ;;
     --church-url=*) CHURCH_URL_SET=1; CHURCH_DATA_URL="${arg#--church-url=}" ;;
-    --nas-url=*) NAS_SET=1; NAS_URL="${arg#--nas-url=}" ;;
+    --nas-url=*) NAS_SET=1; NAS_URL_SET=1; NAS_URL="${arg#--nas-url=}" ;;
     --nas-user=*) NAS_SET=1; NAS_USER="${arg#--nas-user=}" ;;
     --nas-password=*) NAS_SET=1; NAS_PASSWORD="${arg#--nas-password=}" ;;
     --nas-ignore-cert) NAS_SET=1; NAS_IGNORE_CERT=1 ;;
@@ -209,12 +210,11 @@ fi
 CHURCH_DATA_URL="${CHURCH_DATA_URL%/}"
 NAS_URL="${NAS_URL%/}"
 # Pri aktualizácii platia nastavenia NAS z .env, pokiaľ ich voľby nemenia
+# (napr. iba --nas-password zmení heslo a adresu NAS ponechá; --nas-url= bez adresy NAS vypne)
 env_value() { sed -n "s/^$1=//p" "$APP_DIR/.env" | tail -n1; }
 if [ "$ENV_EXISTS" -eq 1 ]; then
-  if [ "$NAS_SET" -eq 0 ]; then
-    NAS_URL=$(env_value NAS_URL)
-    [ "$(env_value NAS_IGNORE_CERT)" = 1 ] && NAS_IGNORE_CERT=1
-  fi
+  [ "$NAS_URL_SET" -eq 0 ] && NAS_URL=$(env_value NAS_URL)
+  [ "$(env_value NAS_IGNORE_CERT)" = 1 ] && NAS_IGNORE_CERT=1
   [ -z "$NAS_USER" ] && NAS_USER=$(env_value NAS_USER)
   [ -z "$NAS_PASSWORD" ] && NAS_PASSWORD=$(env_value NAS_PASSWORD)
 fi

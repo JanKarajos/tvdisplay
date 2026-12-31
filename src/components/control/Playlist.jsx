@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Card from '../Card';
 import { actions } from '../../lib/actions';
-import { getPsalmOptions, psalmId, psalmOptionsSync, toLocalISODate } from '../../api/api';
+import { describeItem, getPsalmOptions, psalmId, psalmOptionsSync, toLocalISODate } from '../../api/api';
 
 const KIND_ICON = { song: '♪', psalm: 'Ž', pdf: '▤', image: '▧', missing: '?' };
 
@@ -99,7 +99,59 @@ function PsalmButton() {
   );
 }
 
-export default function Playlist({ items, currentId, nextId, playedIndex }) {
+// Modlitby pred omšou: uložený zoznam, ktorý sa jedným ťuknutím vloží na začiatok poradia
+function PrayersButton({ prayerIds, playlistIds }) {
+  const [open, setOpen] = useState(false);
+  const prayers = prayerIds.map(describeItem);
+  const fromPlaylist = playlistIds.filter((id) => !id.startsWith('psalm-'));
+
+  const add = () => {
+    actions.addPrayers();
+    setOpen(false);
+  };
+  const saveFromPlaylist = () => {
+    if (prayers.length && !window.confirm('Nahradiť uložené modlitby pred omšou terajším poradím?')) return;
+    actions.setPrayers(fromPlaylist);
+  };
+
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((o) => !o)} className="btn !min-h-[36px] !px-3 text-xs whitespace-nowrap" aria-expanded={open}>+ Modlitby</button>
+      {open && (
+        <div className="absolute right-0 top-full mt-2 z-40 w-72 max-h-[60vh] overflow-auto bg-surface border border-line rounded-2xl shadow-xl p-3 space-y-2">
+          <div className="text-xs font-semibold">Modlitby pred omšou</div>
+          {prayers.length ? (
+            <>
+              <ol className="space-y-1">
+                {prayers.map((p, i) => (
+                  <li key={p.id} className="flex items-center gap-1 rounded-xl border border-line bg-sunken/50 pl-2">
+                    <span className="flex-1 min-w-0 text-xs py-1.5">
+                      <span className="text-muted tabular-nums mr-1">{i + 1}.</span>
+                      {p.number && <span className="text-muted tabular-nums mr-1">{p.number}</span>}
+                      <span className={p.kind === 'missing' ? 'text-danger' : ''}>{p.title}</span>
+                    </span>
+                    <button onClick={() => actions.setPrayers(prayerIds.filter((x) => x !== p.id))} className="btn-icon !w-9 !h-9 hover:!text-danger" aria-label={`Odobrať z modlitieb: ${p.title}`}>✕</button>
+                  </li>
+                ))}
+              </ol>
+              <button className="btn-primary w-full" onClick={add}>Pridať na začiatok poradia</button>
+            </>
+          ) : (
+            <div className="text-xs text-muted">
+              Zatiaľ nie sú uložené. Poskladaj modlitby do poradia (napr. Modlitba za kňazov, Zasvätenie…) a ulož ich tlačidlom nižšie.
+            </div>
+          )}
+          <button className="btn w-full !min-h-[36px] text-xs" onClick={saveFromPlaylist} disabled={!fromPlaylist.length}>
+            {prayers.length ? 'Nahradiť terajším poradím' : 'Uložiť terajšie poradie'}{fromPlaylist.length ? ` (${fromPlaylist.length})` : ''}
+          </button>
+          <div className="text-[11px] text-muted">Žalmy sa neukladajú – menia sa podľa dňa.</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Playlist({ items, currentId, nextId, playedIndex, prayerIds = [] }) {
   const { listRef, drag, handlers } = useDragReorder((from, to) => actions.movePlaylistItem(from, to));
 
   // Počas ťahania ukazujeme nové poradie hneď
@@ -114,7 +166,8 @@ export default function Playlist({ items, currentId, nextId, playedIndex }) {
       title="Poradie na omšu"
       subtitle={items.length ? `${items.length} ${pluralItems(items.length)} · „Ďalej“ ide poradím` : 'Klikni na pieseň a pridá sa sem'}
       actions={
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          <PrayersButton prayerIds={prayerIds} playlistIds={items.map((i) => i.id)} />
           <PsalmButton />
           <button
             onClick={() => window.confirm('Vyprázdniť celé poradie?') && actions.clearPlaylist()}
@@ -128,7 +181,7 @@ export default function Playlist({ items, currentId, nextId, playedIndex }) {
     >
       {!items.length && (
         <div className="rounded-xl border-2 border-dashed border-line p-6 text-center text-sm text-muted">
-          Poradie je prázdne. Pridaj piesne kliknutím v zozname piesní a žalm tlačidlom „+ Žalm“.
+          Poradie je prázdne. Pridaj piesne kliknutím v zozname piesní, modlitby pred omšou tlačidlom „+ Modlitby“ a žalm tlačidlom „+ Žalm“.
         </div>
       )}
       <ol ref={listRef} className="space-y-1.5 select-none">
