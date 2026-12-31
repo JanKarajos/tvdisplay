@@ -211,7 +211,23 @@ CHURCH_DATA_URL="${CHURCH_DATA_URL%/}"
 NAS_URL="${NAS_URL%/}"
 # Pri aktualizácii platia nastavenia NAS z .env, pokiaľ ich voľby nemenia
 # (napr. iba --nas-password zmení heslo a adresu NAS ponechá; --nas-url= bez adresy NAS vypne)
-env_value() { sed -n "s/^$1=//p" "$APP_DIR/.env" | tail -n1; }
+# Hodnoty v .env sú v úvodzovkách, aby napr. "#" v hesle nebral súbor .env ako začiatok poznámky
+env_value() {
+  local v
+  v=$(sed -n "s/^$1=//p" "$APP_DIR/.env" | tail -n1)
+  case "$v" in
+    \'*\') v=${v#\'}; v=${v%\'} ;;
+    \`*\`) v=${v#\`}; v=${v%\`} ;;
+    \"*\") v=${v#\"}; v=${v%\"} ;;
+  esac
+  printf '%s' "$v"
+}
+env_quote() {
+  case "$1" in
+    *\'*) case "$1" in *\`*) printf '"%s"' "$1" ;; *) printf '`%s`' "$1" ;; esac ;;
+    *) printf "'%s'" "$1" ;;
+  esac
+}
 if [ "$ENV_EXISTS" -eq 1 ]; then
   [ "$NAS_URL_SET" -eq 0 ] && NAS_URL=$(env_value NAS_URL)
   [ "$(env_value NAS_IGNORE_CERT)" = 1 ] && NAS_IGNORE_CERT=1
@@ -505,17 +521,17 @@ if [ "$ENV_EXISTS" -eq 0 ]; then
   (
     umask 077
     {
-      echo "GITHUB_TOKEN=$GITHUB_TOKEN"
+      echo "GITHUB_TOKEN=$(env_quote "$GITHUB_TOKEN")"
       echo "GITHUB_OWNER=JanKarajos"
       echo "GITHUB_REPO=tvdisplay"
       echo "GITHUB_BRANCH=main"
-      echo "CONTROL_PIN=$CONTROL_PIN"
+      echo "CONTROL_PIN=$(env_quote "$CONTROL_PIN")"
       echo "STATE_PORT=$STATE_PORT"
       echo "APP_PORT=$APP_PORT"
       echo "CHURCH_DATA_URL=$CHURCH_DATA_URL"
-      echo "NAS_URL=$NAS_URL"
-      echo "NAS_USER=$NAS_USER"
-      echo "NAS_PASSWORD=$NAS_PASSWORD"
+      echo "NAS_URL=$(env_quote "$NAS_URL")"
+      echo "NAS_USER=$(env_quote "$NAS_USER")"
+      echo "NAS_PASSWORD=$(env_quote "$NAS_PASSWORD")"
       echo "NAS_IGNORE_CERT=$NAS_IGNORE_CERT"
       [ "$FEATURES_SET" -eq 1 ] && echo "LAUDATE_FEATURES=$FEATURES_VALUE"
     } >"$APP_DIR/.env"
@@ -528,10 +544,11 @@ else
   }
   [ "$CHURCH_URL_SET" -eq 1 ] && set_env CHURCH_DATA_URL "$CHURCH_DATA_URL"
   [ "$FEATURES_SET" -eq 1 ] && set_env LAUDATE_FEATURES "$FEATURES_VALUE"
-  if [ "$NAS_SET" -eq 1 ]; then
-    set_env NAS_URL "$NAS_URL"
-    [ -n "$NAS_USER" ] && set_env NAS_USER "$NAS_USER"
-    [ -n "$NAS_PASSWORD" ] && set_env NAS_PASSWORD "$NAS_PASSWORD"
+  # Nastavenia NAS sa zapíšu vždy v úvodzovkách – opraví aj staršie .env, kde heslo s "#" nefungovalo
+  if [ "$NAS_SET" -eq 1 ] || [ -n "$NAS_URL" ]; then
+    set_env NAS_URL "$(env_quote "$NAS_URL")"
+    [ -n "$NAS_USER" ] && set_env NAS_USER "$(env_quote "$NAS_USER")"
+    [ -n "$NAS_PASSWORD" ] && set_env NAS_PASSWORD "$(env_quote "$NAS_PASSWORD")"
     set_env NAS_IGNORE_CERT "$NAS_IGNORE_CERT"
   fi
 fi
@@ -886,8 +903,8 @@ if [ "$WANT_BUTTONS" = yes ]; then
   echo "  Tlačidlá:              pin 11 = reštart aplikácie (1 s), pin 13 = reštart $BOARD_NAME (3 s), druhý kontakt GND pin 9"
   echo "  LED:                   pin 16 = $BOARD_NAME zapnuté, pin 15 = Laudate beží (cez rezistor 220–330 Ω na GND)"
 fi
-CURRENT_CHURCH_URL=$(sed -n 's/^CHURCH_DATA_URL=//p' "$APP_DIR/.env" | tail -n1)
-CURRENT_NAS_URL=$(sed -n 's/^NAS_URL=//p' "$APP_DIR/.env" | tail -n1)
+CURRENT_CHURCH_URL=$(env_value CHURCH_DATA_URL)
+CURRENT_NAS_URL=$(env_value NAS_URL)
 if [ -n "$CURRENT_CHURCH_URL" ]; then
   echo "  Piesne:                administrácia $CURRENT_CHURCH_URL"
 elif [ -n "$CURRENT_NAS_URL" ]; then
