@@ -347,10 +347,13 @@ async function audioPath(url) {
   return null;
 }
 
+// Položka poradia "pieseň#slohy" (tá istá pieseň viackrát, pozri src/lib/entries.js) -> id piesne
+const entryBase = (key) => (typeof key === 'string' ? key.replace(/#\d+-\d*(?:\.\d+)?$/, '') : key);
+
 const player = createPlayer({
   // strofa podľa času v nahrávke – iba ak je na TV stále tá istá pieseň
   onPage: (songId, page) => {
-    if (state.currentSongId === songId && state.currentPage !== page) applyPatch({ currentPage: page });
+    if (entryBase(state.currentSongId) === songId && state.currentPage !== page) applyPatch({ currentPage: page });
   },
   onChange: (audio) => broadcast({ type: 'audio', audio }),
 });
@@ -366,7 +369,7 @@ app.post('/api/accompaniment/:action', requirePin, async (req, res) => {
       if (!song?.audioUrl) return res.status(404).json({ error: 'Pieseň nemá nahrávku sprievodu' });
       const file = await audioPath(song.audioUrl);
       if (!file) return res.status(404).json({ error: 'Nahrávka sa nenašla na zariadení ani na NAS' });
-      if (state.currentSongId !== songId || state.isHidden) applyPatch({ currentSongId: songId, currentPage: 0, isHidden: false });
+      if (entryBase(state.currentSongId) !== songId || state.isHidden) applyPatch({ currentSongId: songId, currentPage: 0, isHidden: false });
       return res.json(await player.play({ songId, path: file, audioStarts: song.audioStarts, pages: Math.max(1, Number(pages) || 1), from: Number(from) || 0, marking: Boolean(marking) }));
     }
     if (!['pause', 'resume', 'stop', 'mark'].includes(action)) return res.status(400).json({ error: 'Neznáma akcia' });

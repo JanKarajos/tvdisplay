@@ -11,6 +11,7 @@ import Playlist from '../components/control/Playlist';
 import ScreenSettings from '../components/control/ScreenSettings';
 import ContentManager from '../components/control/ContentManager';
 import InstallDialog from '../components/control/InstallDialog';
+import RepeatSongDialog from '../components/control/RepeatSongDialog';
 import { useAppState } from '../hooks/useAppState';
 import { useLibrary } from '../hooks/useLibrary';
 import { useSong } from '../hooks/useSong';
@@ -104,6 +105,7 @@ export default function ControlPage() {
       <Header status={status} clients={health?.clients} tab={tab} onTab={setTab} uiTheme={uiTheme} onCycleTheme={cycleUiTheme} onInstall={() => setInstallOpen(true)} showSettings={settingsOpen} onToggleSettings={() => { setSettingsOpen((o) => !o); setTab(settingsOpen ? 'mass' : 'screen'); }} />
       {authRequired && <PinDialog />}
       {installOpen && <InstallDialog health={health} onClose={() => setInstallOpen(false)} />}
+      <RepeatSongDialog />
       {lib.error && (
         <div className="max-w-7xl mx-auto px-3 sm:px-4 pt-4">
           <div className="p-3 rounded-xl bg-danger/10 border border-danger/30 text-sm text-danger">{lib.error}</div>
@@ -119,7 +121,7 @@ export default function ControlPage() {
               <Playlist items={playlist} currentId={state.currentSongId} nextId={nextId} playedIndex={playedIndex} prayerIds={state.prayerIds || []} songs={lib.songs || []} />
             </div>
             <div className="order-1 lg:order-2 min-w-0">
-              <NowPlaying state={state} song={shownSong} nextSong={nextId ? nextSong : null} categories={lib.categories} />
+              <NowPlaying state={state} song={shownSong} nextSong={nextId ? nextSong : null} nextId={nextId} categories={lib.categories} />
             </div>
             <div className="order-3 lg:col-span-2 min-w-0">
               <SongBrowser lib={lib} playlistIds={playlistIds} />

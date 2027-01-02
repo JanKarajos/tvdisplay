@@ -1,14 +1,16 @@
 import React from 'react';
 import { actions } from '../../lib/actions';
 import { getPageCount } from '../../lib/lyrics';
+import { entryPages } from '../../lib/entries';
 
 // Diaľkový ovládač: vždy viditeľný dole. Na mobile menšie tlačidlá, aby bolo vidno obsah; na počítači veľké.
 export default function BottomBar({ state, song, nextItem, hasPrev }) {
   const pageCount = getPageCount(song);
   const page = Math.min(state.currentPage || 0, Math.max(0, pageCount - 1));
-  const morePages = Boolean(song) && page < pageCount - 1;
+  const range = entryPages(state.currentSongId, pageCount); // pieseň v poradí so zvolenými slohami
+  const morePages = Boolean(song) && page < range.last;
   const canNext = morePages || Boolean(nextItem);
-  const canPrev = Boolean(song) && (page > 0 || hasPrev);
+  const canPrev = Boolean(song) && (page > range.first || hasPrev);
 
   let nextLabel = 'Koniec poradia';
   if (morePages) nextLabel = `Strofa ${page + 2} / ${pageCount}`;

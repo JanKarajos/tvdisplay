@@ -1,5 +1,6 @@
 // Knižnica piesní, obrázkov a PDF + žalmy. Ukladanie ide cez server (GitHub token je iba tam).
 import { timeoutSignal } from '../lib/net';
+import { entryBase, verseLabel } from '../lib/entries';
 import { SERVER_URL, SONGS_URL, IMAGES_URL, resolveServerUrl } from '../config';
 import { stateClient, writeHeaders, markAuthRequired } from './stateClient';
 import { log } from '../lib/log';
@@ -475,8 +476,9 @@ export const library = {
     return { ...saved, item };
   },
 
-  async getSong(id) {
-    if (!id) return null;
+  async getSong(key) {
+    if (!key) return null;
+    const id = entryBase(key); // položka poradia "pieseň#slohy" -> pieseň
     if (id.startsWith('psalm-')) return buildPsalmSong(id.slice('psalm-'.length));
     await loadLibrary();
     const find = () => songs.find((s) => s.id === id) || images.find((i) => i.id === id) || null;
@@ -514,7 +516,14 @@ function formatDate(iso) {
 }
 
 // Synchrónny popis položky poradia (pre zoznam na omšu) – bez sťahovania
-export function describeItem(id) {
+export function describeItem(key) {
+  const id = entryBase(key);
+  const item = describeBase(id);
+  const verses = verseLabel(key);
+  return verses ? { ...item, id: key, subtitle: item.subtitle ? `${verses} · ${item.subtitle}` : verses } : item;
+}
+
+function describeBase(id) {
   if (typeof id === 'string' && id.startsWith('psalm-')) {
     const { iso, option } = parsePsalmKey(id.slice('psalm-'.length));
     const options = psalmOptionsSync(iso);

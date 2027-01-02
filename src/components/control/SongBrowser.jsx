@@ -3,6 +3,7 @@ import Card from '../Card';
 import { actions } from '../../lib/actions';
 import { library, getPsalmOptions, psalmId, psalmOptionsSync, toLocalISODate } from '../../api/api';
 import { normalizeText } from '../../lib/lyrics';
+import { playlistPosition } from '../../lib/entries';
 
 function pluralSongs(n) {
   if (n === 1) return 'pieseň';
@@ -143,14 +144,14 @@ export default function SongBrowser({ lib, playlistIds }) {
         {!query && category === PSALMS && <PsalmList playlistIds={playlistIds} />}
         {lib.loaded && category !== PSALMS && !results.length && <div className="text-sm text-muted p-3">Nič sa nenašlo.</div>}
         {results.map((s) => {
-          const position = playlistIds.indexOf(s.id);
+          const position = playlistPosition(playlistIds, s.id);
           const inPlaylist = position >= 0;
           return (
             <div key={s.id} className={`flex items-center gap-1 rounded-xl transition-colors ${inPlaylist ? 'bg-accent/10' : 'hover:bg-sunken'}`}>
               <button
                 onClick={() => actions.addToPlaylist(s.id)}
                 className="flex-1 min-w-0 min-h-[60px] flex items-center gap-3 px-2 text-left"
-                title={inPlaylist ? 'Už je v poradí' : 'Pridať do poradia'}
+                title={inPlaylist ? 'Už je v poradí – ťukni a vyber slohu na opakovanie' : 'Pridať do poradia'}
               >
                 <span className={`w-9 shrink-0 text-right tabular-nums text-sm ${inPlaylist ? 'text-accent font-bold' : 'text-muted'}`}>
                   {s.number || ''}

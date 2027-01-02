@@ -5,8 +5,9 @@ import SongEditor from './SongEditor';
 import AccompanimentPanel from './AccompanimentPanel';
 import { actions } from '../../lib/actions';
 import { getPageCount } from '../../lib/lyrics';
+import { entryPages, verseLabel } from '../../lib/entries';
 
-export default function NowPlaying({ state, song, nextSong, categories }) {
+export default function NowPlaying({ state, song, nextSong, nextId, categories }) {
   const [editing, setEditing] = useState(false);
   // Upravovať sa dajú piesne z knižnice (nie žalm, obrázok ani PDF)
   const editable = Boolean(song?.lyrics && song.category && !String(song.id).startsWith('psalm-'));
@@ -15,8 +16,11 @@ export default function NowPlaying({ state, song, nextSong, categories }) {
 
   // Čo príde po stlačení "Ďalej"
   let upcoming = null;
-  if (song && page < pageCount - 1) upcoming = { label: `Strofa ${page + 2} / ${pageCount}`, song, page: page + 1 };
-  else if (nextSong) upcoming = { label: nextSong.title, song: nextSong, page: 0 };
+  if (song && page < entryPages(state.currentSongId, pageCount).last) upcoming = { label: `Strofa ${page + 2} / ${pageCount}`, song, page: page + 1 };
+  else if (nextSong) {
+    const verses = verseLabel(nextId);
+    upcoming = { label: verses ? `${nextSong.title} · ${verses}` : nextSong.title, song: nextSong, page: entryPages(nextId, getPageCount(nextSong)).first };
+  }
 
   return (
     <Card

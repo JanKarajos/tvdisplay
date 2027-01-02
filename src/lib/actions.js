@@ -6,6 +6,7 @@ import { stateClient } from '../api/stateClient';
 import { describeItem } from '../api/api';
 import { getPageCount } from './lyrics';
 import { toast } from './toast';
+import { entryBase, entryPages, makeEntry, parseEntry, playlistPosition, verseLabel } from './entries';
 
 const current = () => stateClient.getState();
 const patch = (p) => stateClient.patch(p);
@@ -35,7 +36,7 @@ export const actions = {
     const inPlaylist = playlist().includes(id);
     return patch({
       currentSongId: id,
-      currentPage: 0,
+      currentPage: Math.max(0, (parseEntry(id).from || 1) - 1), // pieseň opakovaná v poradí začne zvolenou slohou
       nextSongId: null,
       ...(inPlaylist ? { lastPlaylistId: id } : {}),
     });
@@ -49,7 +50,7 @@ export const actions = {
   next(song) {
     const s = current();
     if (s.currentSongId && song) {
-      const last = Math.max(0, getPageCount(song) - 1);
+      const { last } = entryPages(s.currentSongId, getPageCount(song)); // iba zvolené slohy
       const page = Math.min(s.currentPage || 0, last);
       if (page < last) return patch({ currentPage: page + 1 });
     }
@@ -60,8 +61,9 @@ export const actions = {
   // "Späť": predchádzajúca strofa, na prvej strofe predchádzajúca položka poradia
   prev(song) {
     const s = current();
+    const { first } = entryPages(s.currentSongId, getPageCount(song));
     const page = Math.min(s.currentPage || 0, Math.max(0, getPageCount(song) - 1));
-    if (page > 0) return patch({ currentPage: page - 1 });
+    if (page > first) return patch({ currentPage: page - 1 });
     const prevId = prevInPlaylist(s);
     return prevId ? actions.showId(prevId) : undefined;
   },
@@ -89,6 +91,11 @@ export const actions = {
   // Pridá do poradia (na koniec alebo hneď za aktuálnu položku)
   addToPlaylist(id, { afterCurrent = false, silent = false } = {}) {
     const ids = playlist();
+    // Pieseň už v poradí je: ovládanie sa opýta, od ktorej slohy ju zobraziť znova (DuplicateDialog)
+    if (!silent && playlistPosition(ids, id) >= 0 && describeItem(id).kind === 'song') {
+      window.dispatchEvent(new CustomEvent('tvdisplay:repeat-song', { detail: { id, afterCurrent } }));
+      return undefined;
+    }
     if (ids.includes(id)) {
       if (!silent) toast(`„${describeItem(id).title}“ už je v poradí`);
       return undefined;
@@ -130,6 +137,27 @@ export const actions = {
     return patch({ prayerIds: ids });
   },
 
+  // Tá istá pieseň znova, od slohy "from" do konca. trimFirst: prvý výskyt skráti na slohy pred "from"
+  addRepeat(id, from, { trimFirst = false, afterCurrent = false } = {}) {
+    const s = current();
+    let ids = [...playlist()];
+    const extra = {};
+    if (trimFirst && from > 1) {
+      const i = playlistPosition(ids, id);
+      const first = parseEntry(ids[i]);
+      if (i >= 0 && (first.from || 1) < from && (!first.to || first.to >= from)) {
+        const trimmed = makeEntry(id, first.from || 1, from - 1, ids);
+        for (const k of ['currentSongId', 'lastPlaylistId']) if (s[k] === ids[i]) extra[k] = trimmed;
+        ids[i] = trimmed;
+      }
+    }
+    const key = makeEntry(id, from, null, ids);
+    const at = afterCurrent ? playlistIndex({ ...s, ...extra, selectedSongIds: ids }) + 1 : ids.length;
+    ids = [...ids.slice(0, at), key, ...ids.slice(at)];
+    toast(`${at + 1}. ${describeItem(key).title} – ${verseLabel(key)}`, { tone: 'ok' });
+    return patch({ selectedSongIds: ids, ...extra });
+  },
+
   removeFromPlaylist(id) {
     return patch({ selectedSongIds: playlist().filter((x) => x !== id) });
   },
@@ -146,10 +174,11 @@ export const actions = {
   forget(id) {
     const s = current();
     const partial = {};
-    if ((s.selectedSongIds || []).includes(id)) partial.selectedSongIds = s.selectedSongIds.filter((x) => x !== id);
-    if (s.currentSongId === id) Object.assign(partial, { currentSongId: null, currentPage: 0 });
-    if (s.lastPlaylistId === id) partial.lastPlaylistId = null;
-    if (s.nextSongId === id) partial.nextSongId = null;
+    const gone = (key) => key === id || entryBase(key) === id; // aj opakovania piesne so slohami
+    if ((s.selectedSongIds || []).some(gone)) partial.selectedSongIds = s.selectedSongIds.filter((x) => !gone(x));
+    if (gone(s.currentSongId)) Object.assign(partial, { currentSongId: null, currentPage: 0 });
+    if (gone(s.lastPlaylistId)) partial.lastPlaylistId = null;
+    if (gone(s.nextSongId)) partial.nextSongId = null;
     return Object.keys(partial).length ? patch(partial) : undefined;
   },
 

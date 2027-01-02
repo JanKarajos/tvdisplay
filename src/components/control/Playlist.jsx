@@ -116,7 +116,7 @@ function PrayersButton({ prayerIds, playlistIds }) {
 
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} className="btn !min-h-[36px] !px-3 text-xs whitespace-nowrap" aria-expanded={open}>+ Modlitby</button>
+      <button onClick={() => setOpen((o) => !o)} className="btn !min-h-[36px] !px-3 text-xs whitespace-nowrap" aria-expanded={open}>+ Modlitby pred omšou</button>
       {open && (
         <div className="absolute right-0 top-full mt-2 z-40 w-72 max-h-[60vh] overflow-auto bg-surface border border-line rounded-2xl shadow-xl p-3 space-y-2">
           <div className="text-xs font-semibold">Modlitby pred omšou</div>
@@ -270,7 +270,7 @@ export default function Playlist({ items, currentId, nextId, playedIndex, prayer
     >
       {!items.length && (
         <div className="rounded-xl border-2 border-dashed border-line p-6 text-center text-sm text-muted">
-          Poradie je prázdne. Pridaj piesne kliknutím v zozname piesní, modlitby pred omšou tlačidlom „+ Modlitby“ a žalm tlačidlom „+ Žalm“.
+          Poradie je prázdne. Pridaj piesne kliknutím v zozname piesní, modlitby tlačidlom „+ Modlitby pred omšou“ a žalm tlačidlom „+ Žalm“.
         </div>
       )}
       <ol ref={listRef} className="space-y-1.5 select-none">
