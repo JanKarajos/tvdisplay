@@ -392,7 +392,7 @@ a ostane aj po reštarte. Náhľady v ovládaní sa pri TV na výšku zobrazujú
 3. **▶** zobrazí pieseň hneď, aj mimo poradia. Potom „Ďalej“ pokračuje v poradí tam, kde sa skončilo.
 4. **Skryť** (kláves H) skryje text a ukáže pozadie.
 
-Záložka **Obrazovka**: farebná téma TV (automaticky podľa liturgického obdobia), pozadie a voľba
+Záložka **Obrazovka**: veľkosť písma v ovládaní (Menšie – Najväčšie, pre každý telefón zvlášť, TV sa nemení), farebná téma TV (automaticky podľa liturgického obdobia), pozadie a voľba
 „Text cez obrázok pozadia“. Záložka **Obsah**: nové texty, obrázky, PDF a stav synchronizácie.
 Ikona ◐ v hlavičke prepína svetlý/tmavý režim ovládania.
 

@@ -20,9 +20,10 @@ export default function Header({ status, clients, tab, onTab, uiTheme, onCycleTh
   return (
     <header className="sticky short:static top-0 z-30 bg-surface/90 backdrop-blur border-b border-line">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 flex flex-wrap items-center gap-x-4">
-        <div className="flex items-center gap-2 h-14 short:h-11 mr-auto">
-          <span className="w-8 h-8 rounded-lg bg-accent text-on-accent grid place-items-center font-bold">♪</span>
-          <span className="font-bold tracking-tight">Laudate</span>
+        {/* Pri väčšom písme ovládania sa názov skráti, ikony ostanú v tom istom riadku */}
+        <div className="flex items-center gap-2 h-14 short:h-11 mr-auto min-w-0 flex-1 sm:flex-none">
+          <span className="w-8 h-8 shrink-0 rounded-lg bg-accent text-on-accent grid place-items-center font-bold">♪</span>
+          <span className="font-bold tracking-tight truncate">Laudate</span>
         </div>
 
         {/* Bežne je vidieť iba omšu; Obrazovka a Obsah sa ukážu cez ozubené koliesko */}
@@ -39,7 +40,7 @@ export default function Header({ status, clients, tab, onTab, uiTheme, onCycleTh
           ))}
         </nav>}
 
-        <div className="flex items-center gap-1 h-14 short:h-11">
+        <div className="flex items-center gap-1 h-14 short:h-11 shrink-0">
           <span className="flex items-center gap-2 px-2 text-sm text-muted" title={clients != null ? `${label} · pripojených zariadení: ${clients}` : label}>
             <span className={`w-2.5 h-2.5 rounded-full ${dot}`} />
             <span className="hidden lg:inline">{label}</span>

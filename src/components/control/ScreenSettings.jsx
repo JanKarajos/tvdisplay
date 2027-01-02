@@ -7,6 +7,7 @@ import { ROTATIONS, getRotation } from '../../lib/rotation';
 import DeviceCard from './DeviceCard';
 import TvCard from './TvCard';
 import { useFeature } from '../../lib/features';
+import { UI_SCALES, setUiScale, useUiScale } from '../../lib/uiScale';
 
 function Toggle({ checked, onChange, label, hint }) {
   return (
@@ -34,6 +35,7 @@ export default function ScreenSettings({ state, images, sampleSong, health }) {
   const themeOptions = [['auto', `Automaticky – ${THEMES[season].name}`, THEMES[season]], ...Object.entries(THEMES).map(([id, t]) => [id, t.name, t])];
   const rotation = getRotation(settings);
   const tvControl = useFeature('tv');
+  const uiScale = useUiScale();
   const backgrounds = [
     { label: 'Podľa témy', value: null },
     { label: 'Čierna', value: '#000000', swatch: '#000' },
@@ -43,6 +45,22 @@ export default function ScreenSettings({ state, images, sampleSong, health }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <Card title="Veľkosť písma v ovládaní" subtitle="Iba na tomto telefóne alebo tablete – text na TV sa nemení">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {UI_SCALES.map((s) => (
+            <button
+              key={s.value}
+              onClick={() => setUiScale(s.value)}
+              aria-pressed={uiScale === s.value}
+              className={`rounded-xl border-2 px-2 py-3 text-center transition ${uiScale === s.value ? 'border-accent bg-accent/10' : 'border-line hover:border-accent/50'}`}
+            >
+              <span className="block font-semibold leading-none" style={{ fontSize: `${s.value * 1.25}rem` }}>A</span>
+              <span className="block text-xs mt-1">{s.label}</span>
+            </button>
+          ))}
+        </div>
+      </Card>
+
       <Card title="Vzhľad textu na TV" subtitle="Farba pozadia a zvýraznenia podľa liturgického obdobia">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {themeOptions.map(([id, name, t]) => {
