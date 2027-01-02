@@ -151,7 +151,95 @@ function PrayersButton({ prayerIds, playlistIds }) {
   );
 }
 
-export default function Playlist({ items, currentId, nextId, playedIndex, prayerIds = [] }) {
+// Omšové modlitby (ordinárium) v poradí omše; hľadajú sa v knižnici podľa názvu
+const MASS_PARTS = [
+  // best = názov samotnej modlitby (má prednosť pred piesňami a inými textami s podobným názvom)
+  { id: 'kyrie', name: 'Pane, zmiluj sa', match: /pane,? zmiluj sa|kyrie/, best: /^pane,? zmiluj sa\.?$/ },
+  { id: 'gloria', name: 'Sláva Bohu', match: /slava bohu|gloria/, best: /^slava bohu na vysostiach/, preset: true },
+  { id: 'credo', name: 'Verím v Boha', match: /verim v (jedneho )?boha|vyznanie viery|credo|kredo/, best: /^(apostolske vyznanie viery|verim v boha)/, preset: true },
+  { id: 'sanctus', name: 'Svätý, svätý', match: /svaty,? svaty|sanctus/, best: /^svaty[,.]? svaty[,.]? svaty/, preset: true },
+  { id: 'pater', name: 'Otče náš', match: /otce nas/, best: /^otce nas,? ktory si/, preset: true },
+  { id: 'agnus', name: 'Baránok Boží', match: /baranok bozi|agnus dei/, best: /^baranok bozi\.?$/ },
+];
+const MASS_KEY = 'laudate.massPrayers';
+const plain = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function massOptions(songs) {
+  return MASS_PARTS.map((part) => ({
+    ...part,
+    options: songs
+      .filter((s) => s.lyrics && part.match.test(plain(s.title)))
+      // rovnaký text dvakrát (napr. z GitHubu aj z NAS) stačí raz
+      .filter((s, i, all) => all.findIndex((o) => plain(o.title) === plain(s.title) && o.lyrics === s.lyrics) === i)
+      // najprv samotná modlitba, potom texty bez čísla, potom piesne zo spevníka; kratší názov skôr
+      .sort((a, b) => part.best.test(plain(b.title)) - part.best.test(plain(a.title))
+        || Boolean(a.number) - Boolean(b.number) || a.title.length - b.title.length)
+      .slice(0, 5),
+  }));
+}
+
+function MassPrayersButton({ songs }) {
+  const [open, setOpen] = useState(false);
+  const parts = massOptions(songs);
+  const [chosen, setChosen] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(MASS_KEY));
+      if (Array.isArray(saved)) return saved;
+    } catch {
+      // nič uložené
+    }
+    return null; // predvolené: prvá možnosť Sláva Bohu, Verím v Boha, Svätý, Otče náš
+  });
+  const selected = chosen ?? parts.filter((p) => p.preset && p.options[0]).map((p) => p.options[0].id);
+  const toggle = (id) => {
+    const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
+    setChosen(next);
+    try { localStorage.setItem(MASS_KEY, JSON.stringify(next)); } catch { /* súkromný režim */ }
+  };
+  // Pridáva v poradí omše, nie v poradí ťukania
+  const ordered = parts.flatMap((p) => p.options.map((o) => o.id)).filter((id) => selected.includes(id));
+  const add = () => {
+    actions.addManyToPlaylist(ordered);
+    setOpen(false);
+  };
+
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((o) => !o)} className="btn !min-h-[36px] !px-3 text-xs whitespace-nowrap" aria-expanded={open}>+ Omšové</button>
+      {open && (
+        <div className="absolute right-0 top-full mt-2 z-40 w-80 max-h-[65vh] overflow-auto bg-surface border border-line rounded-2xl shadow-xl p-3 space-y-3">
+          <div className="text-xs font-semibold">Omšové modlitby</div>
+          {parts.map((part) => (
+            <div key={part.id}>
+              <div className="text-[11px] font-semibold text-muted mb-1">{part.name}</div>
+              {part.options.length ? (
+                <div className="space-y-1">
+                  {part.options.map((o) => (
+                    <label key={o.id} className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 text-xs cursor-pointer ${selected.includes(o.id) ? 'border-accent bg-accent/10' : 'border-line'}`}>
+                      <input type="checkbox" checked={selected.includes(o.id)} onChange={() => toggle(o.id)} className="w-4 h-4 accent-[var(--accent,#2563eb)]" />
+                      <span className="flex-1 min-w-0 truncate">
+                        {o.number && <span className="text-muted tabular-nums mr-1">{o.number}</span>}
+                        {o.title}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-[11px] text-muted">V knižnici sa nenašiel text s týmto názvom.</div>
+              )}
+            </div>
+          ))}
+          <button className="btn-primary w-full" onClick={add} disabled={!ordered.length}>
+            Pridať vybrané{ordered.length ? ` (${ordered.length})` : ''}
+          </button>
+          <div className="text-[11px] text-muted">Pridajú sa na koniec poradia v poradí omše, presunúť sa dajú ťahaním.</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Playlist({ items, currentId, nextId, playedIndex, prayerIds = [], songs = [] }) {
   const { listRef, drag, handlers } = useDragReorder((from, to) => actions.movePlaylistItem(from, to));
 
   // Počas ťahania ukazujeme nové poradie hneď
@@ -168,6 +256,7 @@ export default function Playlist({ items, currentId, nextId, playedIndex, prayer
       actions={
         <div className="flex flex-wrap justify-end gap-2">
           <PrayersButton prayerIds={prayerIds} playlistIds={items.map((i) => i.id)} />
+          <MassPrayersButton songs={songs} />
           <PsalmButton />
           <button
             onClick={() => window.confirm('Vyprázdniť celé poradie?') && actions.clearPlaylist()}

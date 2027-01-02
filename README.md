@@ -385,6 +385,8 @@ a ostane aj po reštarte. Náhľady v ovládaní sa pri TV na výšku zobrazujú
    Žalm pridáš tlačidlom **+ Žalm** (predvolene najbližšia nedeľa). Poradie meníš ťahaním za úchyt ⠿.
    **+ Modlitby** vloží na začiatok poradia uložené modlitby pred omšou. Uložíš ich raz: poskladaj modlitby
    do poradia a v ponuke + Modlitby stlač „Uložiť terajšie poradie“ (žalmy sa neukladajú). Zoznam si pamätá zariadenie.
+   **+ Omšové** ponúkne omšové modlitby z knižnice (Pane, zmiluj sa; Sláva Bohu; Verím v Boha; Svätý, svätý; Otče náš;
+   Baránok Boží) – zaškrtni, ktoré chceš, a pridajú sa na koniec poradia v poradí omše. Výber si telefón zapamätá.
 2. Počas omše stačí stláčať **Ďalej** v spodnej lište (alebo → / PageDown / kliker):
    prechádzajú sa strofy a na poslednej strofe sa automaticky zobrazí ďalšia položka poradia.
 3. **▶** zobrazí pieseň hneď, aj mimo poradia. Potom „Ďalej“ pokračuje v poradí tam, kde sa skončilo.

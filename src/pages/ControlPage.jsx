@@ -110,7 +110,7 @@ export default function ControlPage() {
           // (na mobile najprv TV, potom poradie a piesne)
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="order-2 lg:order-1 min-w-0">
-              <Playlist items={playlist} currentId={state.currentSongId} nextId={nextId} playedIndex={playedIndex} prayerIds={state.prayerIds || []} />
+              <Playlist items={playlist} currentId={state.currentSongId} nextId={nextId} playedIndex={playedIndex} prayerIds={state.prayerIds || []} songs={lib.songs || []} />
             </div>
             <div className="order-1 lg:order-2 min-w-0">
               <NowPlaying state={state} song={shownSong} nextSong={nextId ? nextSong : null} categories={lib.categories} />
