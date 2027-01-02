@@ -23,8 +23,16 @@ export default function Stage({ state, song, page, preview = false }) {
 
   // Pozadie: bez obsahu (alebo skryté) zvolené pozadie; pri texte téma, prípadne stmavený obrázok
   let layer;
-  if (!showContent || (preview && state.isHidden)) {
+  if (!showContent) {
     layer = <Fill background={state.background} theme={theme} />;
+  } else if (preview && state.isHidden) {
+    // Náhľad skrytého textu: pozadie, ktoré je na TV, ale stmavené, aby sa text dal prečítať
+    layer = (
+      <>
+        <Fill background={state.background} theme={theme} />
+        <div className="absolute inset-0 bg-black/75" />
+      </>
+    );
   } else if (isText && settings.textOverBackground && state.background) {
     layer = (
       <>
@@ -42,7 +50,7 @@ export default function Stage({ state, song, page, preview = false }) {
     <div className="absolute inset-0 overflow-hidden text-white">
       {layer}
       {showContent && (
-        <div className={`absolute inset-0 ${state.isHidden ? 'opacity-30' : ''}`}>
+        <div className={`absolute inset-0 ${state.isHidden ? 'opacity-75' : ''}`}>
           {song.pdfUrl ? (
             preview ? (
               <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-white/80">

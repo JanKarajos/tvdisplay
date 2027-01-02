@@ -113,6 +113,18 @@ export const actions = {
     return patch({ selectedSongIds: next });
   },
 
+  // Pridá viac položiek naraz na koniec poradia (čo už v poradí je, preskočí)
+  addManyToPlaylist(newIds) {
+    const ids = playlist();
+    const add = newIds.filter((id, i) => !ids.includes(id) && newIds.indexOf(id) === i);
+    if (!add.length) {
+      toast('Vybrané modlitby už sú v poradí');
+      return undefined;
+    }
+    toast(`Pridané do poradia: ${add.length}`, { tone: 'ok' });
+    return patch({ selectedSongIds: [...ids, ...add] });
+  },
+
   // Uloží modlitby pred omšou (napr. terajšie poradie bez žalmov)
   setPrayers(ids) {
     return patch({ prayerIds: ids });
