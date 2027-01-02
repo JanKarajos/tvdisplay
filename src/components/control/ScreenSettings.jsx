@@ -45,22 +45,6 @@ export default function ScreenSettings({ state, images, sampleSong, health }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <Card title="Veľkosť písma v ovládaní" subtitle="Iba na tomto telefóne alebo tablete – text na TV sa nemení">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {UI_SCALES.map((s) => (
-            <button
-              key={s.value}
-              onClick={() => setUiScale(s.value)}
-              aria-pressed={uiScale === s.value}
-              className={`rounded-xl border-2 px-2 py-3 text-center transition ${uiScale === s.value ? 'border-accent bg-accent/10' : 'border-line hover:border-accent/50'}`}
-            >
-              <span className="block font-semibold leading-none" style={{ fontSize: `${s.value * 1.25}rem` }}>A</span>
-              <span className="block text-xs mt-1">{s.label}</span>
-            </button>
-          ))}
-        </div>
-      </Card>
-
       <Card title="Vzhľad textu na TV" subtitle="Farba pozadia a zvýraznenia podľa liturgického obdobia">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {themeOptions.map(([id, name, t]) => {
@@ -112,6 +96,21 @@ export default function ScreenSettings({ state, images, sampleSong, health }) {
         <div className="mt-4">
           <div className="text-xs text-muted mb-1.5">Ukážka</div>
           <Preview state={{ ...state, isHidden: false }} song={sampleSong} page={0} />
+        </div>
+      </Card>
+      <Card title="Veľkosť písma v ovládaní" subtitle="Iba na tomto telefóne alebo tablete – text na TV sa nemení">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {UI_SCALES.map((s) => (
+            <button
+              key={s.value}
+              onClick={() => setUiScale(s.value)}
+              aria-pressed={uiScale === s.value}
+              className={`rounded-xl border-2 px-2 py-3 text-center transition ${uiScale === s.value ? 'border-accent bg-accent/10' : 'border-line hover:border-accent/50'}`}
+            >
+              <span className="block font-semibold leading-none" style={{ fontSize: `${s.value * 1.25}rem` }}>A</span>
+              <span className="block text-xs mt-1">{s.label}</span>
+            </button>
+          ))}
         </div>
       </Card>
       <Card title="Otočenie obrazovky" subtitle="Pre televízor zavesený na výšku. Ak je text naopak, zvoľte druhú možnosť na výšku.">
